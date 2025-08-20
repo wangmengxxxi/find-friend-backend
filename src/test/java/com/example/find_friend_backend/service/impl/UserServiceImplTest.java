@@ -20,17 +20,27 @@ class UserServiceImplTest {
     private UserService userService;
 
     @Test
-    void login() {
-        //不进行md5密码加密的登录测试
-        UserLoginRequest user = new UserLoginRequest();
-        user.setUserAccount("logintest");
-        user.setUserPassword("12345678");
-        User u=userService.login(user);
-        if (u != null){
-            System.out.println("登录成功");
-        }
-        else{
-            System.out.println("登录失败");
-        }
+    void userRegister() {
+        String userAccount = "testRegister";
+//        String userAccount = "test";
+        String userPassword = "12345678";
+        String checkPassword = "12345678";
+        long l = userService.userRegister(userAccount, userPassword, checkPassword);
+        System.out.println(l);
     }
+
+//    @Test
+//    void login() {
+//        //不进行md5密码加密的登录测试
+//        UserLoginRequest user = new UserLoginRequest();
+//        user.setUserAccount("logintest");
+//        user.setUserPassword("12345678");
+//        User u=userService.login(user,request);
+//        if (u != null){
+//            System.out.println("登录成功");
+//        }
+//        else{
+//            System.out.println("登录失败");
+//        }
+//    }
 }
