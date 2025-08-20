@@ -31,7 +31,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      * @return
      */
     @Override
-    public User login(UserLoginRequest userLoginRequest) {
+    public User login(UserLoginRequest userLoginRequest, HttpServletRequest request) {
          //校验参数是否为空
         if (userLoginRequest == null) {
             throw new BussniessException(NULL_ERROR);
@@ -56,11 +56,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if(!StringUtils.isAlphanumeric(userAccount)){
             throw new BussniessException(ACCOUNT_ERROR,"账号不能包含特殊字符");
         }
-//        String encryptPassword = DigestUtils.md5DigestAsHex((userPassword + SALT).getBytes());
+        // 对输入的密码进行加密
+        String encryptPassword = DigestUtils.md5DigestAsHex((userPassword + SALT).getBytes());
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("user_account",userAccount);
-//        queryWrapper.eq("userPassword", encryptPassword);
-        queryWrapper.eq("user_password", userPassword);
+        queryWrapper.eq("userPassword", encryptPassword);
+//        queryWrapper.eq("user_password", userPassword);
 
         //查询用户是否存在
         User u=this.getOne(queryWrapper);
@@ -69,7 +70,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
 
         //设置session
-//        request.getSession().setAttribute(USER_LOGIN_STATE,u);
+        request.getSession().setAttribute(USER_LOGIN_STATE,u);
         //脱敏
         return getSafetyUser(u);
     }
@@ -90,6 +91,49 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         safetyUser.setUserRole(originUser.getUserRole());
         safetyUser.setCreateTime(originUser.getCreateTime());
         return safetyUser;
+    }
+
+    @Override
+    public long userRegister(String userAccount, String userPassword, String checkPassword) {
+        //对帐号，密码，确认密码进行判空校验
+        if(!StringUtils.isNoneBlank(userAccount,userPassword,checkPassword)){
+            throw new BussniessException(NULL_ERROR,"账号密码不能为空");
+        }
+
+        //账号不少于4位
+        if(userAccount.length() < 4){
+            throw new BussniessException(ACCOUNT_LENGTH_ERROR,"账号不能少于4位");
+        }
+        //密码不少于8位
+        if(userPassword.length() < 8){
+            throw new BussniessException(PASSWORD_LENGTH_ERROR,"密码不能少于8位");
+        }
+        //校验账号不能包含特殊字符
+        if(!StringUtils.isAlphanumeric(userAccount)){
+            throw new BussniessException(ACCOUNT_ERROR,"账号不能包含特殊字符");
+        }
+        //校验密码和校验密码是否一致
+        if(!userPassword.equals(checkPassword)){
+            throw new BussniessException(NO_PASSWORD_ERROR,"密码和校验密码不一致");
+        }
+        //校验账号是否存在
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("user_account",userAccount);
+        User u=this.getOne(queryWrapper);
+        if(u!=null){
+            throw new BussniessException(ACCOUNT_EXIST,"账号已经存在");
+        }
+        //对密码进行加密
+        String encryptPassword = DigestUtils.md5DigestAsHex((userPassword + SALT).getBytes());
+        //创建用户
+        User user = new User();
+        user.setUserAccount(userAccount);
+        user.setUserPassword(encryptPassword);
+        boolean save = this.save(user);
+        if(!save){
+            throw new BussniessException(REGISTER_ERROR,"注册失败");
+        }
+        return user.getId();
     }
 }
 
