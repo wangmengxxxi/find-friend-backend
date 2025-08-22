@@ -163,33 +163,39 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 //        }
 
         //TODO：sql查询
-//        //正确的方法是使用apply+正则表达式查询
+        //正确的方法是使用apply+正则表达式查询
+        for (String tag:
+             tagsList) {
+            queryWrapper.apply("tags REGEXP '\""+tag+"\"' ");
+        }
+
+        List<User> collect = this.list(queryWrapper);
+        //TODO:本地查询
+//        List<User> userList = new ArrayList<>();
+//        String tag=tagsList.get(0);
+//        queryWrapper.apply("tags like '%"+tag+"%'");
+//        userList = this.list(queryWrapper);
+//        List<User> collect = userList.stream().filter(user -> {
+//            String tags = user.getTags();
+//            //将取出来的标签反序列化为set(去重)
+//            Set<String> tagSet = new Gson().fromJson(tags, new TypeToken<Set<String>>() {
+//            }.getType());
+//            //判断是否包含所有标签
+//            for (String t :
+//                    tagsList) {
+//                if (!tagSet.contains(t)) {
+//                    return false;
+//                }
+//            }
+//            return true;
+//        }).collect(Collectors.toList());
+//
+//        //TODO:使用or查询
 //        for (String tag:
 //             tagsList) {
-//            queryWrapper.apply("tags REGEXP '\""+tag+"\"' ");
+//            queryWrapper.or().apply("tags REGEXP '\""+tag+"\"' ");
 //        }
-//
-//        List<User> userList = this.list(queryWrapper);
-        //TODO:本地查询
-        List<User> userList = new ArrayList<>();
-        String tag=tagsList.get(0);
-        queryWrapper.apply("tags like '%"+tag+"%'");
-        userList = this.list(queryWrapper);
-        List<User> collect = userList.stream().filter(user -> {
-            String tags = user.getTags();
-            //将取出来的标签反序列化为set(去重)
-            Set<String> tagSet = new Gson().fromJson(tags, new TypeToken<Set<String>>() {
-            }.getType());
-            //判断是否包含所有标签
-            for (String t :
-                    tagsList) {
-                if (!tagSet.contains(t)) {
-                    return false;
-                }
-            }
-            return true;
-        }).collect(Collectors.toList());
-
+//        List<User> collect = this.list(queryWrapper);
         return collect.stream().map(this::getSafetyUser).collect(Collectors.toList());
     }
 

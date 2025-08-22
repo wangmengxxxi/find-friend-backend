@@ -36,7 +36,7 @@ class UserServiceImplTest {
     void searchUserByTag() {
         List<String> tagsList = new ArrayList<>();
         tagsList.add("Go");
-//        tagsList.add("java");
+
         List<User> userList = userService.searchUserByTag(tagsList);
         for (User u:
              userList) {
