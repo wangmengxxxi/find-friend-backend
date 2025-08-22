@@ -12,6 +12,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @ExtendWith(SpringExtension.class)
@@ -27,6 +30,19 @@ class UserServiceImplTest {
         String checkPassword = "12345678";
         long l = userService.userRegister(userAccount, userPassword, checkPassword);
         System.out.println(l);
+    }
+
+    @Test
+    void searchUserByTag() {
+        List<String> tagsList = new ArrayList<>();
+        tagsList.add("Go");
+//        tagsList.add("java");
+        List<User> userList = userService.searchUserByTag(tagsList);
+        for (User u:
+             userList) {
+            System.out.println(u.getId());
+        }
+        System.out.println(userList.size());
     }
 
 //    @Test

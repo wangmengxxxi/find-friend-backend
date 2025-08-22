@@ -30,6 +30,8 @@ public enum ErrorCode {
     REGISTER_ERROR(40007, "注册失败", ""),
     //密码错误
     PASSWORD_ERROR(40008, "密码错误", ""),
+    //标签错误
+    TAG_ERROR(40009, "标签错误", ""),
     //系统错误
     SYSTEM_ERROR(50000, "系统错误", "");
 

@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.find_friend_backend.pojo.request.UserLoginRequest;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.List;
+
 /**
 * @author DDD
 * @description 针对表【user】的数据库操作Service
@@ -37,4 +39,10 @@ public interface UserService extends IService<User> {
     public long userRegister(String userAccount, String userPassword, String checkPassword);
 
 
+    /**
+     * 根据标签搜索用户
+     * @param tagsList 标签名["java","python"]
+     * @return 符合条件的用户列表
+     */
+    public List<User> searchUserByTag(List<String> tagsList);
 }

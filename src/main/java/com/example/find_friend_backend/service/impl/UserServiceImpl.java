@@ -7,10 +7,17 @@ import com.example.find_friend_backend.pojo.User;
 import com.example.find_friend_backend.pojo.request.UserLoginRequest;
 import com.example.find_friend_backend.service.UserService;
 import com.example.find_friend_backend.mapper.UserMapper;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.example.find_friend_backend.common.ErrorCode.*;
 import static com.example.find_friend_backend.common.constant.USER_LOGIN_STATE;
@@ -135,6 +142,59 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         return user.getId();
     }
+
+    /**
+     * 根据标签搜索用户方法1：sql直接查询
+     * @param tagsList 标签名，["java","python"]
+     * @return 符合条件的用户列表
+     */
+    @Override
+    public List<User> searchUserByTag(List<String> tagsList) {
+        if(tagsList == null || tagsList.size() == 0){
+            throw new BussniessException(TAG_ERROR,"标签不能为空");
+        }
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+       // 使用 like 查询包含所有标签的用户，将标签列表用逗号连接作为查询条件
+       //tagsList的存储是["java","python"]
+        //error:这样进行匹配有问题，例如查询java，会把javascript都查出来,生成的是WHERE tags LIKE '%java%' AND tags LIKE '%python%'
+//        for (String tag :tagsList) {
+//            queryWrapper.like("tags", tag);
+//
+//        }
+
+        //TODO：sql查询
+//        //正确的方法是使用apply+正则表达式查询
+//        for (String tag:
+//             tagsList) {
+//            queryWrapper.apply("tags REGEXP '\""+tag+"\"' ");
+//        }
+//
+//        List<User> userList = this.list(queryWrapper);
+        //TODO:本地查询
+        List<User> userList = new ArrayList<>();
+        String tag=tagsList.get(0);
+        queryWrapper.apply("tags like '%"+tag+"%'");
+        userList = this.list(queryWrapper);
+        List<User> collect = userList.stream().filter(user -> {
+            String tags = user.getTags();
+            //将取出来的标签反序列化为set(去重)
+            Set<String> tagSet = new Gson().fromJson(tags, new TypeToken<Set<String>>() {
+            }.getType());
+            //判断是否包含所有标签
+            for (String t :
+                    tagsList) {
+                if (!tagSet.contains(t)) {
+                    return false;
+                }
+            }
+            return true;
+        }).collect(Collectors.toList());
+
+        return collect.stream().map(this::getSafetyUser).collect(Collectors.toList());
+    }
+
+
+
 }
 
 
